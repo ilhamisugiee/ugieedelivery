@@ -3572,11 +3572,11 @@
                 const m = raw.match(new RegExp(key + '\\s*:\\s*["\']([^"\']+)["\']'));
                 return m ? m[1] : '';
             };
-            const dbUrl = extract('databaseURL');
-            const apiKey = extract('apiKey');
-            const projectId = extract('projectId');
-            const authDomain = extract('authDomain');
-            const appId = extract('appId');
+            const dbUrl = extract('https://ugieedelivery-default-rtdb.asia-southeast1.firebasedatabase.app');
+            const apiKey = extract('AIzaSyD_ELDYuwTPEtsHD1pQ1XDot0NvB6EqsmQ');
+            const projectId = extract('ugieedelivery');
+            const authDomain = extract('ugieedelivery.firebaseapp.com');
+            const appId = extract('1:692721755802:web:e8d92fa9e0b25ae9e2e123');
 
             if (dbUrl) document.getElementById('fb-databaseURL').value = dbUrl;
             if (apiKey) document.getElementById('fb-apiKey').value = apiKey;
