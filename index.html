@@ -271,7 +271,7 @@
                         <i class="fa-solid fa-circle-check text-[9px]"></i> Sesi Permanen Aktif (Tetap Login Hingga Keluar)
                     </span>
                 </div>
-                <h1 id="staff-portal-title" class="font-display font-extrabold text-lg sm:text-2xl text-ugiee-dark">Operasional Pesanan Kampus & Makassar</h1>
+                <h1 id="staff-portal-title" class="font-display font-extrabold text-lg sm:text-2xl text-ugiee-dark">Pusat Data Pesanan Kampus Megarezky & Luar Kampus </h1>
                 <p id="staff-portal-subtitle" class="text-xs text-gray-500 mt-0.5">Kelola alur pesanan 6 tahap: Pesanan Masuk, Pembayaran Diterima, Sedang Diracik, Dalam Pengantaran, Selesai & Review Google.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -282,7 +282,7 @@
             </div>
         </div>
 
-        <!-- Admin / Supervisor / Owner 7-Tab Navigation Bar -->
+        <!-- Owner 7-Tab Navigation Bar -->
         <div id="admin-nav-tabs" class="hidden bg-white p-2 rounded-2xl border border-ugiee-sageBorder shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <button type="button" onclick="switchAdminSection('orders')" id="admin-tab-orders" class="shrink-0 py-2.5 px-3.5 rounded-xl font-bold text-xs bg-ugiee-teal text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5">
                 <i class="fa-solid fa-receipt"></i>
@@ -1284,7 +1284,7 @@
                     <select id="login-role" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 bg-white font-bold text-ugiee-dark focus:outline-none focus:border-ugiee-teal">
                         <option value="kasir">Kasir / Barista Outlet</option>
                         <option value="kurir">Kurir Pengantar Kampus & Makassar</option>
-                        <option value="admin">Admin / Supervisor / Owner</option>
+                        <option value="admin">Owner</option>
                     </select>
                 </div>
                 <div>
@@ -4629,7 +4629,7 @@
             const roleNames = {
                 kasir: 'Kasir / Barista Outlet',
                 kurir: 'Kurir Pengantar Kampus & Makassar',
-                admin: 'Admin / Supervisor / Owner'
+                admin: 'Owner'
             };
 
             const avatarEl = document.getElementById('staff-avatar-badge');
@@ -5749,7 +5749,7 @@
                 activeCheck.checked = staff.active !== false;
 
                 if (staff.role === 'admin') {
-                    roleSelect.innerHTML = '<option value="admin">Admin / Supervisor / Owner</option>';
+                    roleSelect.innerHTML = '<option value="admin">Owner</option>';
                     roleSelect.value = 'admin';
                     usernameInput.readOnly = true;
                     activeCheck.disabled = true;
