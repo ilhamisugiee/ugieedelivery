@@ -2158,10 +2158,15 @@
         // ==================== 3. REPEATING BELL ALARM & MOBILE BROWSER NOTIFICATIONS ====================
         const STAFF_PERSISTENT_SESSION_KEY = 'ugiee_staff_session_v1';
         const FIREBASE_ROOT_PATH = 'ugiee_signature_delivery';
-        const DEFAULT_UGIEE_FIREBASE_CONFIG = {
-            databaseURL: 'https://ugieedelivery-default-rtdb.asia-southeast1.firebasedatabase.app',
-            projectId: 'ugieedelivery',
-            authDomain: 'ugieedelivery.firebaseapp.com'
+const firebaseConfig = {
+  apiKey: "AIzaSyD_ELDYuwTPEtsHD1pQ1XDot0NvB6EqsmQ",
+  authDomain: "ugieedelivery.firebaseapp.com",
+  databaseURL: "https://ugieedelivery-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ugieedelivery",
+  storageBucket: "ugieedelivery.firebasestorage.app",
+  messagingSenderId: "692721755802",
+  appId: "1:692721755802:web:e8d92fa9e0b25ae9e2e123",
+  measurementId: "G-7VKMB43CT8"
         };
         let fbDb = null;
         let firebaseListenersAttached = false;
