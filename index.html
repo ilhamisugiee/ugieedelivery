@@ -737,14 +737,14 @@
                         <label class="cursor-pointer">
                             <input type="radio" name="bread_serving" value="Hangat / Dipanggang Ringan" checked class="peer hidden">
                             <div class="py-2.5 px-3 rounded-xl border border-gray-200 text-xs font-bold flex items-center justify-between peer-checked:border-ugiee-teal peer-checked:bg-ugiee-teal/10 peer-checked:text-ugiee-tealDark">
-                                <span>🔥 Hangat / Dipanggang Ringan</span>
+                                <span>🍞 Suhu Ruang (Original)</span>
                                 <span class="text-[10px] text-ugiee-tealDark font-extrabold">Favorit</span>
                             </div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="bread_serving" value="Suhu Ruang (Original)" class="peer hidden">
                             <div class="py-2.5 px-3 rounded-xl border border-gray-200 text-xs font-bold flex items-center justify-between peer-checked:border-ugiee-teal peer-checked:bg-ugiee-teal/10 peer-checked:text-ugiee-tealDark">
-                                <span>🍞 Suhu Ruang (Original)</span>
+                                <span>🔥 Hangat / Dipanggang Ringan</span>
                                 <span class="text-[10px] text-gray-400">Standar</span>
                             </div>
                         </label>
@@ -1369,6 +1369,7 @@
                             <option value="Boba Aren">Boba Aren</option>
                             <option value="Minuman Rakyat">Minuman Rakyat</option>
                             <option value="Roti & Snack">Roti & Snack</option>
+                            <option value="Makanan">Makanan</option>
                         </select>
                     </div>
                     <div>
@@ -1914,6 +1915,16 @@
                 size: 'Pcs',
                 badge: '',
                 desc: 'Roti gurih lembut dengan topping dan isian keju nikmat.',
+                available: true,
+                img: generateBreadDataUri('#FEF9C3', '#FEF3C7', '#FBBF24', '#B45309', 'cheese')
+            }
+                id: 'rt7',
+                name: 'Roti Sosis Kepang',
+                category: 'Roti & Snack',
+                price: 10000,
+                size: 'Pcs',
+                badge: '',
+                desc: 'Roti Sosis Kepang klasik dengan isian sosis manja manis gurih dan taburan keju parut.',
                 available: true,
                 img: generateBreadDataUri('#FEF9C3', '#FEF3C7', '#FBBF24', '#B45309', 'cheese')
             }
