@@ -738,14 +738,14 @@
                         <label class="cursor-pointer">
                             <input type="radio" name="bread_serving" value="Hangat / Dipanggang Ringan" checked class="peer hidden">
                             <div class="py-2.5 px-3 rounded-xl border border-gray-200 text-xs font-bold flex items-center justify-between peer-checked:border-ugiee-teal peer-checked:bg-ugiee-teal/10 peer-checked:text-ugiee-tealDark">
-                                <span>🍞 Suhu Ruang (Original)</span>
+                                <span>🔥 Hangat / Dipanggang Ringan</span>
                                 <span class="text-[10px] text-ugiee-tealDark font-extrabold">Favorit</span>
                             </div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="bread_serving" value="Suhu Ruang (Original)" class="peer hidden">
                             <div class="py-2.5 px-3 rounded-xl border border-gray-200 text-xs font-bold flex items-center justify-between peer-checked:border-ugiee-teal peer-checked:bg-ugiee-teal/10 peer-checked:text-ugiee-tealDark">
-                                <span>🔥 Hangat / Dipanggang Ringan</span>
+                                <span>🍞 Suhu Ruang (Original)</span>
                                 <span class="text-[10px] text-gray-400">Standar</span>
                             </div>
                         </label>
@@ -953,7 +953,7 @@
                         <i class="fa-solid fa-link text-ugiee-teal shrink-0"></i>
                         <div class="truncate">
                             <span class="font-extrabold text-ugiee-dark">Outlet Sync:</span>
-                            <span class="font-mono font-bold text-ugiee-tealDark">ugiee_antang_raya</span>
+                            <span id="checkout-outlet-guard-id" class="font-mono font-bold text-ugiee-tealDark">ugiee_antang_raya</span>
                             <span id="checkout-outlet-guard-detail" class="text-gray-600">• Sinkron dengan SuperTim</span>
                         </div>
                     </div>
@@ -5267,6 +5267,9 @@
             if (fbDb) {
                 fbDb.ref(`${FIREBASE_ROOT_PATH}/orders/${orderId}`).remove().catch(() => {});
             }
+            if (fbFirestore) {
+                fbFirestore.collection(SUPERTIM_COLLECTIONS.orders).doc(orderId).delete().catch(() => {});
+            }
             renderStaffDashboard();
             renderAdminSalesDashboard();
             showToast(`🗑️ Transaksi #${orderId} dihapus.`);
@@ -5865,7 +5868,24 @@
 
 
         // ==================== 17B. FIRESTORE SYNC BRIDGE (UGIEE! SUPERTIM ALIGNMENT) ====================
-        const SUPERTIM_OUTLET_ID = 'ugiee_antang_raya';
+        const SUPERTIM_OUTLET_IDS = {
+            antang: 'ugiee_antang_raya',
+            unimerz: 'ugiee_kampus_unimerz'
+        };
+        const ALLOWED_SUPERTIM_OUTLET_IDS = [
+            SUPERTIM_OUTLET_IDS.antang,
+            SUPERTIM_OUTLET_IDS.unimerz
+        ];
+        const OUTLET_ID_MAP = {
+            'UGIEE! - Antang Raya': SUPERTIM_OUTLET_IDS.antang,
+            'UGIEE! - ANTANG RAYA': SUPERTIM_OUTLET_IDS.antang,
+            'UGIEE! - UNIMERZ': SUPERTIM_OUTLET_IDS.unimerz,
+            'UGIEE! - KAMPUS UNIMERZ': SUPERTIM_OUTLET_IDS.unimerz,
+            'antang_raya': SUPERTIM_OUTLET_IDS.antang,
+            'ugiee_antang_raya': SUPERTIM_OUTLET_IDS.antang,
+            'unimerz': SUPERTIM_OUTLET_IDS.unimerz,
+            'ugiee_kampus_unimerz': SUPERTIM_OUTLET_IDS.unimerz
+        };
         const SUPERTIM_COLLECTIONS = {
             orders: 'delivery_orders',
             logs: 'delivery_order_logs',
@@ -5875,11 +5895,14 @@
         let superTimOrderUnsub = null;
 
         function resolveOutletId(rawOutlet, deliveryArea) {
-            const val = String(rawOutlet || '').toLowerCase();
-            if (val.includes('antang') || deliveryArea === 'OUTSIDE' || !val) {
-                return SUPERTIM_OUTLET_ID;
+            const raw = String(rawOutlet || '').trim();
+            if (OUTLET_ID_MAP[raw]) return OUTLET_ID_MAP[raw];
+            const lower = raw.toLowerCase();
+            if (OUTLET_ID_MAP[lower]) return OUTLET_ID_MAP[lower];
+            if (lower.includes('unimerz') && deliveryArea !== 'OUTSIDE') {
+                return SUPERTIM_OUTLET_IDS.unimerz;
             }
-            return SUPERTIM_OUTLET_ID;
+            return SUPERTIM_OUTLET_IDS.antang;
         }
 
         function mapStatusToStageInfo(order) {
@@ -5900,25 +5923,27 @@
             const selectedOutletText = outletSelect ? outletSelect.value : 'UGIEE! - Antang Raya';
             const deliveryArea = getSelectedDeliveryArea();
             const resolvedOutletId = resolveOutletId(selectedOutletText, deliveryArea);
-            const isAntangOutlet = String(selectedOutletText).toLowerCase().includes('antang');
-            const isAligned = resolvedOutletId === SUPERTIM_OUTLET_ID && (isAntangOutlet || deliveryArea === 'OUTSIDE');
+            const isUnimerz = String(selectedOutletText).toLowerCase().includes('unimerz');
+            const isAligned = ALLOWED_SUPERTIM_OUTLET_IDS.includes(resolvedOutletId) && !(deliveryArea === 'OUTSIDE' && isUnimerz);
             return {
                 aligned: isAligned,
                 outletId: resolvedOutletId,
                 outletName: selectedOutletText,
                 reason: isAligned
-                    ? 'Outlet selaras dengan ugiee_antang_raya'
-                    : 'Checkout diblokir: outlet harus selaras dengan ugiee_antang_raya (UGIEE! - Antang Raya).'
+                    ? `Outlet selaras dengan ${resolvedOutletId}`
+                    : 'Pengantaran luar kampus wajib memilih outlet UGIEE! - Antang Raya (ugiee_antang_raya).'
             };
         }
 
         function updateCheckoutOutletGuardUI() {
             const guardEl = document.getElementById('checkout-outlet-guard');
+            const guardIdEl = document.getElementById('checkout-outlet-guard-id');
             const detailEl = document.getElementById('checkout-outlet-guard-detail');
             const pillEl = document.getElementById('checkout-outlet-guard-pill');
             const submitBtn = document.querySelector('#checkout-modal button[type="submit"]');
             const status = getCheckoutOutletAlignment();
 
+            if (guardIdEl) guardIdEl.textContent = status.outletId;
             if (guardEl && detailEl && pillEl) {
                 if (status.aligned) {
                     guardEl.className = 'p-3 rounded-2xl bg-ugiee-sage/80 border border-ugiee-sageBorder flex items-center justify-between gap-2 text-xs';
@@ -5929,7 +5954,7 @@
                     guardEl.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-300 flex items-center justify-between gap-2 text-xs';
                     pillEl.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold shrink-0';
                     pillEl.textContent = 'TERBLOKIR';
-                    detailEl.textContent = '• Harus UGIEE! - Antang Raya';
+                    detailEl.textContent = '• Pilih UGIEE! - Antang Raya untuk luar kampus';
                 }
             }
             if (submitBtn) {
@@ -5956,11 +5981,12 @@
 
         function buildFirestoreOrderPayload(orderObj) {
             const stageInfo = mapStatusToStageInfo(orderObj);
+            const outletId = resolveOutletId(orderObj.outlet, orderObj.deliveryArea);
             return {
                 orderId: orderObj.id,
                 sourceApp: 'ugieedelivery.my.id',
                 targetApp: 'ugieesupertim.my.id',
-                outletId: SUPERTIM_OUTLET_ID,
+                outletId: outletId,
                 outletName: orderObj.outlet || 'UGIEE! - Antang Raya',
                 customerName: orderObj.customerName || '',
                 customerWa: orderObj.customerWa || '',
@@ -6004,7 +6030,7 @@
             fbFirestore.collection(SUPERTIM_COLLECTIONS.logs).doc(logId)
                 .set({
                     orderId: orderObj.id,
-                    outletId: SUPERTIM_OUTLET_ID,
+                    outletId: payload.outletId,
                     action: actionLabel,
                     actorRole: actorRole,
                     status: orderObj.status,
@@ -6024,7 +6050,7 @@
             }
             superTimOrderUnsub = fbFirestore
                 .collection(SUPERTIM_COLLECTIONS.orders)
-                .where('outletId', '==', SUPERTIM_OUTLET_ID)
+                .where('outletId', 'in', ALLOWED_SUPERTIM_OUTLET_IDS)
                 .onSnapshot((snapshot) => {
                     if (!snapshot || snapshot.empty) return;
                     let changed = false;
@@ -6040,14 +6066,16 @@
                         const existingTs = existing ? (Number(existing.timestamp) || 0) : 0;
 
                         if (!existing || (docData.status && docData.status !== existing.status) || incomingTs > existingTs) {
+                            const normalizedOutletId = resolveOutletId(docData.outletId || docData.outletName, docData.deliveryArea);
                             const merged = {
                                 ...(existing || {}),
                                 id: oid,
+                                outletId: normalizedOutletId,
                                 timestamp: existing ? Math.max(existingTs, incomingTs) : (incomingTs || Date.now()),
                                 createdAt: docData.createdAtText || (existing && existing.createdAt) || '',
                                 customerName: docData.customerName || (existing && existing.customerName) || '',
                                 customerWa: docData.customerWa || (existing && existing.customerWa) || '',
-                                outlet: docData.outletName || 'UGIEE! - Antang Raya',
+                                outlet: docData.outletName || (normalizedOutletId === SUPERTIM_OUTLET_IDS.unimerz ? 'UGIEE! - UNIMERZ' : 'UGIEE! - Antang Raya'),
                                 deliveryArea: docData.deliveryArea || (existing && existing.deliveryArea) || 'CAMPUS',
                                 location: docData.location || (existing && existing.location) || '',
                                 room: docData.room || (existing && existing.room) || '',
@@ -6077,6 +6105,7 @@
                     if (changed) {
                         const updatedList = Array.from(orderMap.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                         safeSetLocalStorage('ugiee_unimerz_orders_v8', updatedList);
+                        syncCustomersFromOrderHistory(false);
                         updateBadges();
                         if (currentStaff) {
                             updateStaffAlarmBanner();
