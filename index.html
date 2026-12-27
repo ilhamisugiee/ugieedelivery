@@ -1036,7 +1036,7 @@
                             <option value="Gedung E Pascasarjana">Gedung E Pascasarjana</option>
                             <option value="Gedung F Ruang Kelas">Gedung F Ruang Kelas</option>
                             <option value="Auditorium & Ballroom">Auditorium & Ballroom</option>
-                            <option value="Kantin / Foodcourd">Kantin / Foodcourd</option>
+                            <option value="Kantin / Foodcourt">Kantin / Foodcourt</option>
                             <option value="Pelataran Parkir / Pos Satpam Utama">Pelataran Parkir / Pos Satpam Utama</option>
                         </select>
                     </div>
@@ -4192,6 +4192,12 @@
                 }
                 if (customerPinLat === null || customerPinLng === null) {
                     showToast('⚠️ Tandai titik pin map lokasi antar pada peta terlebih dahulu.');
+                    const mapEl = document.getElementById('outside-map') || document.getElementById('outside-map-wrap');
+                    if (mapEl) {
+                        mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        mapEl.classList.add('ring-2', 'ring-rose-500');
+                        setTimeout(() => mapEl.classList.remove('ring-2', 'ring-rose-500'), 2200);
+                    }
                     return;
                 }
                 location = outsideZone === 'ZONE_3_5'
@@ -5267,11 +5273,16 @@
             if (fbDb) {
                 fbDb.ref(`${FIREBASE_ROOT_PATH}/orders/${orderId}`).remove().catch(() => {});
             }
-            if (fbFirestore) {
-                fbFirestore.collection(SUPERTIM_COLLECTIONS.orders).doc(orderId).delete().catch(() => {});
+            if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0 && typeof fbFirestore !== 'undefined' && fbFirestore && typeof SUPERTIM_COLLECTIONS !== 'undefined') {
+                fbFirestore.collection(SUPERTIM_COLLECTIONS.orders).doc(orderId).delete().catch((err) => {
+                    console.warn('[SuperTim Bridge] Gagal hapus order di Firestore:', err);
+                });
             }
             renderStaffDashboard();
             renderAdminSalesDashboard();
+            if (typeof renderAdminCustomersTable === 'function') {
+                renderAdminCustomersTable();
+            }
             showToast(`🗑️ Transaksi #${orderId} dihapus.`);
         }
 
